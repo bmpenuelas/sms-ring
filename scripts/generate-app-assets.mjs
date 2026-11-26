@@ -15,8 +15,8 @@
 //    splash drawables and the iOS AppIcon and Splash image sets. Then redraws
 //    every splash (light and dark) at its own size so the gradient fills it edge
 //    to edge, and recompresses the PNGs.
-// 3. Writes the web icons (favicon.svg, apple-touch-icon.png) for the app (public/)
-//    and the GitHub Pages site (site/).
+// 3. Writes the web icons (favicon.svg, apple-touch-icon.png) into public/.
+//    `rds capacitor assets` copies them to the GitHub Pages site (site/).
 // 4. Writes the 512 px Google Play listing icon into the fastlane metadata. The
 //    App Store takes its icon from the build's AppIcon set instead.
 // 5. Records a hash of the sources in assets/.generated.json for assets:check.
@@ -31,7 +31,6 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const assets = join(root, 'assets')
 const pub = join(root, 'public')
-const site = join(root, 'site')
 const stampPath = join(assets, '.generated.json')
 
 const SOURCES = ['icon.svg', 'icon-foreground.svg', 'icon-background.svg']
@@ -69,8 +68,6 @@ const OUTPUTS = [
   'ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png',
   'public/favicon.svg',
   'public/apple-touch-icon.png',
-  'site/favicon.svg',
-  'site/apple-touch-icon.png',
   PLAY_ICON,
 ]
 /** Folders whose PNGs come from @capacitor/assets (recompressed after generation). */
@@ -134,12 +131,10 @@ async function main() {
       .replace(/<\/svg>\s*$/, '</g></svg>\n')
     // Home-screen icon: square, iOS rounds the corners itself.
     const touch = await png(sharp(await render('icon.svg', 180))).toBuffer()
-    for (const dir of [pub, site]) {
-      mkdirSync(dir, { recursive: true })
-      writeFileSync(join(dir, 'favicon.svg'), favicon)
-      writeFileSync(join(dir, 'apple-touch-icon.png'), touch)
-    }
-    console.log('Wrote favicon.svg and apple-touch-icon.png to public/ and site/')
+    mkdirSync(pub, { recursive: true })
+    writeFileSync(join(pub, 'favicon.svg'), favicon)
+    writeFileSync(join(pub, 'apple-touch-icon.png'), touch)
+    console.log('Wrote favicon.svg and apple-touch-icon.png to public/')
   }
 
   async function basePngs() {

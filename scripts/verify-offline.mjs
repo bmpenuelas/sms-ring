@@ -6,13 +6,14 @@
 // 1. Our own code (web + native plugin + iOS app) uses no networking API.
 // 2. The production web build ships a Content-Security-Policy with connect-src 'none'.
 // 3. The Android manifests strip INTERNET, and the built APK (if present) declares no
-//    INTERNET permission (checked with the SDK's aapt).
+//    INTERNET permission (read with `rds android inspect`, which uses the SDK's aapt2).
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..')
+const rds = fileURLToPath(new URL('../bin/rds.mjs', import.meta.resolve('reusable-dev-scripts')))
 const failures = []
 const notes = []
 
@@ -70,15 +71,12 @@ const apkDir = join(root, 'android/app/build/outputs/apk')
 const apks = walk(apkDir, ['.apk'])
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
 if (apks.length && sdk && existsSync(join(sdk, 'build-tools'))) {
-  const versions = readdirSync(join(sdk, 'build-tools')).sort()
-  const tools = join(sdk, 'build-tools', versions[versions.length - 1])
-  const aapt = ['aapt.exe', 'aapt'].map((n) => join(tools, n)).find(existsSync)
-  if (aapt) {
-    for (const apk of apks) {
-      const out = execFileSync(aapt, ['dump', 'permissions', apk], { encoding: 'utf8' })
-      if (/android\.permission\.INTERNET'/.test(out)) failures.push(`${relative(root, apk)} declares INTERNET`)
-      else notes.push(`${relative(root, apk)}: no INTERNET permission (aapt)`)
-    }
+  for (const apk of apks) {
+    // A failed inspection throws: an APK that cannot be read must not pass.
+    const report = execFileSync(process.execPath, [rds, 'android', 'inspect', '--artifact', relative(root, apk), '--format', 'json', '--no-banner', '--cwd', root], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+    const { permissions, impliedPermissions } = JSON.parse(report)
+    if ([...permissions, ...impliedPermissions].includes('android.permission.INTERNET')) failures.push(`${relative(root, apk)} declares INTERNET`)
+    else notes.push(`${relative(root, apk)}: no INTERNET permission (aapt2)`)
   }
 } else {
   notes.push('no built APK found: run `npm run android:debug` to check the APK itself')

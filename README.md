@@ -75,7 +75,7 @@ Quick start:
 npm install
 npm run dev          # browser preview
 npm test             # matcher, passphrase and word-list tests
-npm run cap:sync     # build + generate native locales + sync Android/iOS
+npm run cap:sync     # build + generate and register native locales + sync Android/iOS
 ```
 
 ## 📄 License

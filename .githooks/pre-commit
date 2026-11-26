@@ -12,6 +12,6 @@ if printf '%s\n' "$staged" | grep -qE '^(assets/|scripts/generate-app-assets\.mj
 fi
 
 # Native strings and store listings generated from the app's locales.
-if printf '%s\n' "$staged" | grep -qE '^(src/i18n/locales/|scripts/generate-native-locales\.mjs|android/app/src/main/res/values|ios/App/App/.*\.lproj/|store/fastlane/metadata/)'; then
+if printf '%s\n' "$staged" | grep -qE '^(src/i18n/(languages\.ts|locales/)|scripts/generate-native-locales\.mjs|android/app/src/main/(res/values|res/xml/locales_config\.xml|AndroidManifest\.xml)|ios/App/App/(.*\.lproj/|Info\.plist)|ios/App/App\.xcodeproj/project\.pbxproj|store/fastlane/metadata/)'; then
   npm run --silent locales:check
 fi

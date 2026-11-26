@@ -15,12 +15,14 @@ const root = fileURLToPath(new URL('../', import.meta.url))
 
 test('the toolkit dependency and store adapter follow the integration configuration', async () => {
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
-  assert.ok(['0.3.0', 'file:../dev-scripts'].includes(pkg.devDependencies['reusable-dev-scripts']))
+  assert.ok(['0.10.0', 'file:../dev-scripts'].includes(pkg.devDependencies['reusable-dev-scripts']))
   assert.equal(config.store.allowExternalCredentials, true)
   assert.deepEqual(config.store.locales, LANGUAGES.map(language => ({ app: language.code, android: language.play, ios: language.appStore })))
   assert.deepEqual(config.capacitor.prepare, [['node', 'scripts/generate-app-assets.mjs', '--check']])
   assert.equal(config.capacitor.build, undefined)
-  assert.deepEqual(config.capacitor.afterBuild, [['node', 'scripts/generate-native-locales.mjs']])
+  assert.deepEqual(config.capacitor.afterBuild, [['node', 'scripts/generate-native-locales.mjs'], ['rds', 'capacitor', 'register-locales']])
+  assert.equal(pkg.scripts['locales:check'], 'rds exec -- node scripts/generate-native-locales.mjs --check && rds capacitor check-locales')
+  assert.equal(pkg.scripts['assets:check'], 'rds exec -- node scripts/generate-app-assets.mjs --check && rds capacitor assets --check')
   assert.equal(pkg.scripts.store, 'rds store run --')
   assert.deepEqual(config.store.hooks.beforeUpload, [['node', 'scripts/verify-offline.mjs']])
 })
@@ -76,9 +78,17 @@ test('native resource generation follows the web build without a local build/run
     runner: async step => { calls.push(step); return { stdout: '', stderr: '' } },
   })
   assert.equal(code, 0)
-  assert.deepEqual(calls.map(step => step.command), ['node', 'vue-tsc', 'vite', 'node', 'cap'])
+  assert.deepEqual(calls.map(step => step.command), ['node', 'vue-tsc', 'vite', 'node', 'rds', 'cap'])
   assert.deepEqual(calls[3].args, ['scripts/generate-native-locales.mjs'])
+  assert.deepEqual(calls[4].args, ['capacitor', 'register-locales'])
   for (const path of ['scripts/build-native.mjs', 'scripts/lib/rds.mjs', 'scripts/lib/cli-failure.mjs']) assert.equal(existsSync(new URL('../' + path, import.meta.url)), false)
+})
+
+test('every language is declared to Android and Xcode, and the site icons match the app icons', () => {
+  for (const args of [['capacitor', 'check-locales'], ['capacitor', 'assets', '--check']]) {
+    const result = cli(args, root)
+    assert.equal(result.status, 0, result.stderr)
+  }
 })
 
 test('product generators no longer import the removed compatibility reporter', async () => {

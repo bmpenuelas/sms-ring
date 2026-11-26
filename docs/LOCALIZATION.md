@@ -13,6 +13,8 @@ Plurals are functions in the catalogue (e.g. Polish/Russian/Arabic forms); dates
 
 ## Generated files (`npm run locales`, checked by `npm run locales:check`)
 
+`scripts/generate-native-locales.mjs` writes the strings and store listings. The language declarations (`locales_config.xml`, the manifest's `localeConfig`, `CFBundleLocalizations` and the Xcode entries) are written by `rds capacitor register-locales` and verified by `rds capacitor check-locales`, configured in `capacitor.localeRegistration`.
+
 | Output | Purpose |
 |---|---|
 | `android/app/src/main/res/values-*/strings.xml` | App name per language: Play detects the app's languages from these. |
