@@ -31,7 +31,7 @@ Commit the sources, the base PNGs and the native files together.
 ## Keeping them in sync
 
 - `npm run assets:check` fails if an output is missing or the sources changed since the last full run, or if a `site/` icon differs from its `public/` original.
-- The `cap:sync*` scripts run it first, so a stale icon never reaches a native build.
+- The `development:native:sync` and `development:<platform>:sync*` scripts run it first, so a stale icon never reaches a native build.
 - The git pre-commit hook (`.githooks/pre-commit`) runs it when assets, the script or native image folders are staged. It runs `locales:check` when locale files are staged. `npm install` enables the hook through the `prepare` script (`core.hooksPath`).
 
 ## Notes

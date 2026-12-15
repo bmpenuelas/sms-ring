@@ -6,7 +6,7 @@
 
 | What | Where |
 |---|---|
-| All copy (UI, native, store listings) | `src/i18n/locales/<code>.ts`, typed against `en.ts` (`Messages`) so a missing key fails `npm run typecheck`. |
+| All copy (UI, native, store listings) | `src/i18n/locales/<code>.ts`, typed against `en.ts` (`Messages`) so a missing key fails `npm run development:web:check:types`. |
 | Passphrase words | `src/i18n/words/<code>.ts` (128 each, tested by `tests/words.test.ts`). |
 
 Plurals are functions in the catalogue (e.g. Polish/Russian/Arabic forms); dates, durations and numbers use `Intl` (`formatDuration`, `formatRelative`, `formatNumber` in `src/i18n/index.ts`).
@@ -26,7 +26,7 @@ Plurals are functions in the catalogue (e.g. Polish/Russian/Arabic forms); dates
 
 ## Store listing CSV exports
 
-Run `npm run store:csv:android` for Google Play or `npm run store:csv:ios` for the Apple App Store.
+Run `npm run store:export:android` for Google Play or `npm run store:export:ios` for the Apple App Store.
 These read the existing `store/fastlane/metadata/{android,ios}/<locale>/*.txt` files; run `npm run locales`
 first if you changed the catalogue and need to refresh those files.
 
@@ -45,8 +45,8 @@ These are review/export tables, not store-specific upload templates.
 To choose an output path, pass it after `--`, for example:
 
 ```bash
-npm run store:csv:android -- "exports/google-play.csv"
-npm run store:csv:ios -- "exports/apple.csv"
+npm run store:export:android -- "exports/google-play.csv"
+npm run store:export:ios -- "exports/apple.csv"
 ```
 
 Custom paths are relative to the working directory; default paths are relative to the repository.

@@ -1,5 +1,5 @@
 // Captures the real app screens shown inside the store artwork, in every language.
-// Needs the web preview running (npm run dev). The web build simulates the native
+// Needs the web preview running (npm run development:web:serve). The web build simulates the native
 // plugin with localStorage, so each screen is set up by seeding that state.
 //   node design/store-screenshots/capture.mjs [en,es,...]
 // Writes caps/<code>/<screen>.png at 1179×2556 (393×852 points at 3x).

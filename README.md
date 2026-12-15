@@ -73,9 +73,9 @@ Quick start:
 
 ```bash
 npm install
-npm run dev          # browser preview
-npm test             # matcher, passphrase and word-list tests
-npm run cap:sync     # build + generate and register native locales + sync Android/iOS
+npm run development:web:serve   # browser preview
+npm test                        # matcher, passphrase and word-list tests
+npm run development:native:sync # build + generate and register native locales + sync Android/iOS
 ```
 
 ## 📄 License

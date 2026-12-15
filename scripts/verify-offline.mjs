@@ -79,7 +79,7 @@ if (apks.length && sdk && existsSync(join(sdk, 'build-tools'))) {
     else notes.push(`${relative(root, apk)}: no INTERNET permission (aapt2)`)
   }
 } else {
-  notes.push('no built APK found: run `npm run android:debug` to check the APK itself')
+  notes.push('no built APK found: run `npm run development:android:build:debug` to check the APK itself')
 }
 
 for (const n of notes) console.log(`  ✓ ${n}`)

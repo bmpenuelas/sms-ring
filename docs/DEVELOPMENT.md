@@ -28,51 +28,51 @@ Like the app, it loads nothing from other sites: fonts are copied from `@fontsou
 
 | Command | |
 |---|---|
-| `npm run dev` | Browser preview (port 5180); the plugin's web implementation simulates permissions and ringing. |
+| `npm run development:web:serve` | Browser preview (port 5180); the plugin's web implementation simulates permissions and ringing. |
 | `npm run build` | Typecheck + production build (adds the offline CSP). |
 | `npm test` | Matcher vectors, passphrase generator, word lists, result banners. |
 | `npm run locales` / `locales:check` | Generate / verify native strings, Xcode entries and store listings. |
-| `npm run store:csv:android` | Export all supported Google Play listings to `store/exports/android.csv`. |
-| `npm run store:csv:ios` | Export all supported Apple App Store listings to `store/exports/ios.csv`. |
+| `npm run store:export:android` | Export all supported Google Play listings to `store/exports/android.csv`. |
+| `npm run store:export:ios` | Export all supported Apple App Store listings to `store/exports/ios.csv`. |
 | `npm run store:check` / `store:check:strict` | Check store text limits, image and video sizes, folder names ([below](#uploading-store-listings)). |
 | `npm run store -- <android\|ios> <lane>` | Run a fastlane upload lane. |
 | `npm run assets` / `assets:check` | Generate / verify app icons, splash screens and web icons ([ASSETS.md](ASSETS.md)). |
 | `npm run ringtone` | Re-synthesize the ring tones (no third-party audio) into the Android and iOS plugin resources. |
 | `npm run verify:offline` | Check the no-network guarantees. |
-| `npm run cap:sync` | Check assets + build + locales + `cap sync`. |
-| `npm run android:debug` | Build a debug APK. |
-| `npm run android:start-adb` | Start ADB through `rds android start-adb`, using the configured SDK/environment without choosing or installing a device. |
-| `npm run native:versions` | Sync package version to native projects, preserving a higher iOS build number. |
-| `npm run ios:bump-build-number` | Increment the iOS build number in every Xcode configuration, keeping the package/marketing version (e.g. `1.0.0`). |
+| `npm run development:native:sync` | Check assets + build + locales + `cap sync`. |
+| `npm run development:android:build:debug` | Build a debug APK. |
+| `npm run development:android:start-adb` | Start ADB through `rds android start-adb`, using the configured SDK/environment without choosing or installing a device. |
+| `npm run production:native:version` | Sync package version to native projects, preserving a higher iOS build number. |
+| `npm run production:ios:version:bump-build` | Increment the iOS build number in every Xcode configuration, keeping the package/marketing version (e.g. `1.0.0`). |
 
 For another upload of the same iOS version (TestFlight or an unreleased App Store version), run:
 
 ```bash
-npm run ios:bump-build-number
-npm run cap:sync:open:ios
+npm run production:ios:version:bump-build
+npm run development:ios:sync:open
 ```
 
-Then archive and upload from Xcode. `ios:bump-build-number` advances the highest existing
+Then archive and upload from Xcode. `production:ios:version:bump-build` advances the highest existing
 `CURRENT_PROJECT_VERSION` across Debug and Release (initially `1000000` → `1000001`).
 `Info.plist` already reads it through `CFBundleVersion`, so no separate plist edit is needed.
-Subsequent `native:versions` runs preserve that bump. If Xcode or CI uploaded a higher build,
+Subsequent `production:native:version` runs preserve that bump. If Xcode or CI uploaded a higher build,
 set that number in Xcode first so the next bump exceeds it.
 
 For an update to an already published App Store version, increase the marketing version too.
-`npm run release:version` bumps the package patch version and syncs both native projects;
-`release:prepare:ios` / `release:prepare:ios:open` also bump that patch version before syncing/building.
-Use `cap:sync:open:ios` after a build-only bump to keep `1.0.0`.
+`npm run production:native:version:bump` bumps the package patch version and syncs both native projects;
+`production:ios:prepare` / `production:ios:prepare:open` also bump that patch version before syncing/building.
+Use `development:ios:sync:open` after a build-only bump to keep `1.0.0`.
 
 ## Shared automation and local policy
 
 The development dependency `reusable-dev-scripts` supplies `rds`. The npm release is pinned to `0.10.1` in the manifest and lockfile. Run `npm ci` for a clean install; no sibling checkout or global tool is required. To update intentionally, install an explicitly selected version with `npm install --save-dev --save-exact reusable-dev-scripts@<version>` and review both dependency files. `reusable-dev-scripts.config.mjs` owns app IDs, locale mappings, the local hooks and the explicit external-credential opt-in.
 
-- Vue builds, Capacitor sync/open, native version synchronization, Gradle/ADB mechanics, CSV exports, store validation/changelogs, pinned Fastlane and result banners use rds. `android:start-adb` now calls the typed `rds android start-adb` command instead of generic `rds exec -- adb start-server`; it honors the configured SDK and production guard. Add `-- --dry-run` to preview without starting the daemon.
+- Vue builds, Capacitor sync/open, native version synchronization, Gradle/ADB mechanics, CSV exports, store validation/changelogs, pinned Fastlane and result banners use rds. `development:android:start-adb` now calls the typed `rds android start-adb` command instead of generic `rds exec -- adb start-server`; it honors the configured SDK and production guard. Add `-- --dry-run` to preview without starting the daemon.
 - Artwork composition/splash rewriting, the multi-target strings/store-copy generator, ring tones, iOS setup images and the offline-verification rules stay local. The `capacitor.afterBuild` hook keeps web compilation before locale generation, language registration and native sync. Generators are not silently replaced with generic versions.
 - rds 0.9.0 also owns the native language declarations (`rds capacitor check-locales` / `register-locales`), the copies of the web icons into `site/` (`capacitor.assets.copies`) and the APK permission report that `verify-offline.mjs` judges (`rds android inspect`).
 - `scripts/native-workflow.mjs` keeps this app's release policy: bump once, update BOTH native projects, sync the selected platform, verify offline behavior before a release Gradle build, then reveal the artifact. Debug/install recipes do not bump. Every step delegates to rds.
-- Release preparation aliases intentionally bump; retry the same release with `npm run cap:sync:android` and `npm exec -- rds android build --configuration release --format aab --reveal` after the offline check, rather than bumping again. Add `-- --dry-run` to the named native recipes to plan every step without changing versions or building.
-- `npm run android:install -- --device <serial>` syncs, builds debug and installs on a physical device. The debug APK adds `.debug` to the release ID, so `android.appId` is `com.logicedge.smsring.debug` for package verification and explicit replacement. It installs alongside the store app (`com.logicedge.smsring`) with separate settings/data; release, Capacitor and store IDs remain unchanged. Multiple devices require an explicit selection. `--replace` is never implicit and clears only the configured debug package after approval, not the store app. The obsolete `--build-script` installer option is no longer supported; use explicit sync/build commands for a custom recipe. If installation succeeded but verification queried the unsuffixed release ID, correct the config; do not uninstall the store app or rebuild just to repeat verification.
+- Release preparation aliases intentionally bump; retry the same release with `npm run development:android:sync` and `npm exec -- rds android build --configuration release --format aab --reveal` after the offline check, rather than bumping again. Add `-- --dry-run` to the named native recipes to plan every step without changing versions or building.
+- `npm run development:android:install -- --device <serial>` syncs, builds debug and installs on a physical device. The debug APK adds `.debug` to the release ID, so `android.appId` is `com.logicedge.smsring.debug` for package verification and explicit replacement. It installs alongside the store app (`com.logicedge.smsring`) with separate settings/data; release, Capacitor and store IDs remain unchanged. Multiple devices require an explicit selection. `--replace` is never implicit and clears only the configured debug package after approval, not the store app. The obsolete `--build-script` installer option is no longer supported; use explicit sync/build commands for a custom recipe. If installation succeeded but verification queried the unsuffixed release ID, correct the config; do not uninstall the store app or rebuild just to repeat verification.
 - CSV exports still default to `store/exports/android.csv` and `ios.csv`; custom paths now use `-- --output exports/custom.csv`, relative to `store/`, and cannot escape the project.
 
 rds prints one timestamped result per invocation on stderr (ISO UTC): SUCCESS, FAILED, or PLAN COMPLETE for dry-run. Help/version stay clean; nested rds calls leave the banner to their owner. Set `output: { banners: false }` in the config, `RDS_BANNERS=0` in CI, or pass `--no-banner`. `--banner` overrides disabled settings. Ordinary diagnostics remain enabled. Direct `node` invocations of the product generators use normal Node diagnostics; use npm aliases for banners. The no-op compatibility reporter and its imports have been removed. Its asset-generator fingerprint was updated only after the previous asset check passed and the generator change was verified to be exactly the removal of that inert import; no artwork was regenerated. Superseded helper implementations have been removed.

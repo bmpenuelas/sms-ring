@@ -100,7 +100,7 @@ test('product generators no longer import the removed compatibility reporter', a
 
 test('ADB startup uses the typed installed command without selecting or installing a device', async () => {
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
-  assert.equal(pkg.scripts['android:start-adb'], 'rds android start-adb')
+  assert.equal(pkg.scripts['development:android:start-adb'], 'rds android start-adb')
   const help = cli(['android', 'start-adb', '--help'], root)
   assert.equal(help.status, 0, help.stderr)
   assert.match(help.stdout, /^rds android start-adb\r?\n/u)

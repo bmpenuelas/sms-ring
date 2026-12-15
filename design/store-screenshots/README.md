@@ -29,7 +29,7 @@ and adb.
 ### Screenshots and artwork
 
 ```bash
-npm run dev                                 # in another terminal; the web preview on port 5180
+npm run development:web:serve                                 # in another terminal; the web preview on port 5180
 node design/store-screenshots/capture.mjs   # app screens per language into caps/
 node design/store-screenshots/build.mjs     # store images
 ```
